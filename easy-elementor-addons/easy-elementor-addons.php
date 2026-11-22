@@ -4,7 +4,7 @@
  * Plugin Name: Easy Elementor Addons - Addons Pack for Elementor Page Builder
  * Plugin URI: https://demo.hashthemes.com/easy-elementor-addons/
  * Description: Level up with Easy Elementor Addons – adds powerful widgets and sleek design tools to your favorite Elementor page builder.
- * Version: 2.6.0
+ * Version: 2.7.0
  * Author: HashThemes
  * Author URI: https://hashthemes.com/
  * Text Domain: easy-elementor-addons
@@ -19,7 +19,7 @@ if (!defined('WPINC')) {
     die();
 }
 
-define('EEAD_VERSION', '2.6.0');
+define('EEAD_VERSION', '2.7.0');
 
 define('EEAD_FILE', __FILE__);
 define('EEAD_PLUGIN_BASENAME', plugin_basename(EEAD_FILE));
@@ -69,9 +69,7 @@ if (!class_exists('Easy_Elementor_Addons')) {
         }
 
         /**
-         * Elementor caches each page's generated CSS, so selectors a widget
-         * changes in an update keep pointing at the old markup until that
-         * cache is rebuilt. Clear it once whenever the plugin version changes.
+         * Clear Elementor's CSS cache when the plugin version changes, so pages pick up changed selectors.
          */
         public function maybe_clear_elementor_css() {
             if (get_option('eead_version') === EEAD_VERSION) {
@@ -138,3 +136,4 @@ if (!class_exists('Easy_Elementor_Addons')) {
 }
 
 Easy_Elementor_Addons::get_instance();
+

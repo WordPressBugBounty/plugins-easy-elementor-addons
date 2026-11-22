@@ -27,7 +27,7 @@ class EEAD_Icon_Manager {
     }
 
     public function icons($icons_args = array()) {
-        $icons_args = array(
+        $tabs = array(
             'eead-mdi-icon' => array(
                 'name' => 'eead-mdi-icon',
                 'label' => esc_html__('EEA - MaterialDesign Icons', 'easy-elementor-addons'),
@@ -50,7 +50,34 @@ class EEAD_Icon_Manager {
             ),
         );
 
-        return $icons_args;
+        $this->share_icon_styles($tabs);
+
+        // Keep the tabs of other themes and plugins.
+        return array_merge((array) $icons_args, $tabs);
+    }
+
+    // Load each icon font once: Elementor's tab handle points to the shared, versioned stylesheet.
+    private function share_icon_styles($tabs) {
+        $shared = array(
+            'materialdesignicons.css' => 'materialdesignicons-7.4.47',
+            'icofont.css' => 'icofont-1.0.1',
+        );
+
+        foreach ($tabs as $tab) {
+            $file = basename((string) strtok($tab['url'], '?'));
+
+            if (!isset($shared[$file])) {
+                continue;
+            }
+
+            if (!wp_style_is($shared[$file], 'registered')) {
+                wp_register_style($shared[$file], $tab['url'], array(), null);
+            }
+
+            if (!wp_style_is('elementor-icons-' . $tab['name'], 'registered')) {
+                wp_register_style('elementor-icons-' . $tab['name'], false, array($shared[$file]), null);
+            }
+        }
     }
 
 }
