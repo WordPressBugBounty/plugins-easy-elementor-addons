@@ -93,7 +93,7 @@ class Lottie extends Widget_Base {
                 'show_label' => false,
                 'label_block' => true,
                 /* translators: 1: link start tag, 2: link end tag */
-                'description' => sprintf(esc_html__('Discover thousands of %1$sLottie animations%2$s ready to use.', 'easy-elementor-addons'), '<a href="https://lottiefiles.com/featured" target="_blank">', '</a>'),
+                'description' => sprintf(esc_html__('Discover thousands of %1$sLottie animations%2$s ready to use. URLs from other websites, except LottieFiles, only play on posts by Administrators and Editors.', 'easy-elementor-addons'), '<a href="https://lottiefiles.com/featured" target="_blank">', '</a>'),
                 'default' => 'https://assets6.lottiefiles.com/packages/lf20_sgnacf85.json',
                 'type' => Controls_Manager::TEXT,
                 'placeholder' => 'https://example.com/file.json',
@@ -369,11 +369,14 @@ class Lottie extends Widget_Base {
                 'trigger' => 'viewport' === $settings['lottie_trigger'] ? 'viewport' : 'load',
             );
 
-            if (!empty($settings['lottie_json']['url'])) {
-                $lottie_settings['path'] = $settings['lottie_json']['url'];
-            } else {
-                $lottie_settings['path'] = esc_url_raw($settings['lottie_url']);
+            $path = esc_url_raw(!empty($settings['lottie_json']['url']) ? $settings['lottie_json']['url'] : $settings['lottie_url']);
+            if ($path && !$this->is_allowed_path($path)) {
+                if (\Elementor\Plugin::$instance->editor->is_edit_mode()) {
+                    echo '<div class="elementor-alert elementor-alert-warning">' . esc_html__('This animation is on another website. Only posts by Administrators and Editors can load Lottie files from other websites; upload the JSON file to the Media Library or use a LottieFiles URL.', 'easy-elementor-addons') . '</div>';
+                }
+                $path = '';
             }
+            $lottie_settings['path'] = $path;
 
             $this->add_render_attribute('wrapper', [
                 'id' => esc_attr('eead-lottie-' . $this->get_id()),
@@ -401,6 +404,28 @@ class Lottie extends Widget_Base {
             <<?php echo esc_attr($tag); ?> <?php $this->print_render_attribute_string('wrapper'); ?>></<?php echo esc_attr($tag); ?>>
         </div>
         <?php
+    }
+
+    /** This site's files and LottieFiles always load; other hosts only on posts whose author may post unfiltered HTML. */
+    protected function is_allowed_path($url) {
+        $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+        if ('' === $host) {
+            return true;
+        }
+
+        $trusted = apply_filters('eead_lottie_allowed_hosts', ['lottiefiles.com', 'lottie.host']);
+        $trusted[] = wp_parse_url(home_url(), PHP_URL_HOST);
+        $trusted[] = wp_parse_url(site_url(), PHP_URL_HOST);
+        foreach ($trusted as $trusted_host) {
+            $trusted_host = strtolower((string) $trusted_host);
+            if ('' !== $trusted_host && ($host === $trusted_host || substr($host, -strlen($trusted_host) - 1) === '.' . $trusted_host)) {
+                return true;
+            }
+        }
+
+        $document = \Elementor\Plugin::$instance->documents->get_current();
+        $post = $document ? $document->get_main_post() : get_post();
+        return $post && user_can($post->post_author, 'unfiltered_html');
     }
 
 }

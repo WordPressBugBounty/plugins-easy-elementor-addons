@@ -95,6 +95,9 @@ class EEAD_Widget_Loader {
         wp_register_script('odometer', EEAD_URL . 'assets/lib/odometer/odometer.min.js', ['jquery'], EEAD_VERSION, true);
         wp_register_script('light-gallery', EEAD_URL . 'assets/lib/lightgallery/lightgallery.js', ['jquery'], EEAD_VERSION, true);
         wp_register_script('isotope', EEAD_URL . 'assets/lib/isotope/isotope.pkgd.min.js', ['jquery', 'imagesloaded'], EEAD_VERSION, true);
+        // The plugin starts Isotope from its own JS, so strip Isotope's markup auto-start hooks: page content could otherwise start it with attacker options.
+        // Runs before Isotope so this DOM-ready listener fires ahead of Isotope's own.
+        wp_add_inline_script('isotope', '(function(){function s(){document.querySelectorAll("[data-isotope],[data-isotope-options],.js-isotope").forEach(function(e){e.removeAttribute("data-isotope");e.removeAttribute("data-isotope-options");e.classList.remove("js-isotope");});}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",s);}else{s();}})();', 'before');
         wp_register_script('uikit', EEAD_URL . 'assets/lib/uikit/uikit.min.js', ['jquery'], EEAD_VERSION, true);
         wp_register_script('owlcarousel', EEAD_URL . 'assets/lib/owl-carousel/js/owl.carousel.min.js', ['jquery'], EEAD_VERSION, true);
         wp_register_script('slick', EEAD_URL . 'assets/lib/slick/slick.min.js', ['jquery'], EEAD_VERSION, true);

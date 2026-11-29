@@ -3,7 +3,7 @@ Contributors: hashthemes
 Tags: elementor addons, elementor, elementor widgets, elementor templates, elementor extensions
 Requires at least: 6.3
 Tested up to: 7.1
-Stable tag: 2.7.1
+Stable tag: 2.7.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -219,6 +219,12 @@ Yes. It works with any free or premium WordPress theme that supports Elementor.
 Yes. See the <a href="https://demo.hashthemes.com/easy-elementor-addons/" target="_blank">widget demos</a> and the <a href="https://demo.hashthemes.com/easy-elementor-addons/templates/" target="_blank">page templates</a>, or try every setting in the <a href="https://demo.tastewp.com/easy-elementor-addons" target="_blank">test dashboard</a>.
 
 == Changelog ==
+= 2.7.2 - 28 Nov, 2026 =
+* Security - Lottie: animation files could still run JavaScript through expressions written in another form; every expression is now removed before the animation plays - Fixed
+* Security - Lottie: JSON URLs from other websites, except LottieFiles, now only play on posts by users who can post unfiltered HTML, such as Administrators and Editors; files from your own site work for everyone - Fixed
+* Security - Image Gallery: content elsewhere on the page could start the gallery's layout script with its own options and run JavaScript; the plugin now starts it only from its own code - Fixed
+* Security - Marquee: the Posts source could list entries of private post types, such as WooCommerce coupons; it now only lists the public post types offered in its Post Type option - Fixed
+
 = 2.7.1 - 23 Nov, 2026 =
 * Security - Contributor-level users could add widget settings that ran JavaScript on the page in the Lottie, Logo Carousel, Team Carousel, Testimonial Carousel, Horizontal Timeline, Image Comparison and Popup Video widgets; these values are now cleaned before output. Lottie animations no longer run expressions stored in the animation file - Fixed
 

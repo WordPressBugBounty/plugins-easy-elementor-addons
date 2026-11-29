@@ -1612,11 +1612,20 @@ class Marquee extends Widget_Base {
         $items = [];
 
         if ('posts' === $settings['source']) {
+            // Saved values aren't limited to the dropdowns, so only the listed public post types and orders are queried.
+            $post_types = eead_get_post_types();
+            unset($post_types['0'], $post_types['attachment']);
+            $post_type = is_string($settings['post_type']) ? $settings['post_type'] : '';
+            if (!isset($post_types[$post_type]) || !is_post_type_viewable($post_type)) {
+                $post_type = 'post';
+            }
+            $orderby = in_array($settings['posts_orderby'], ['date', 'modified', 'title', 'comment_count', 'rand'], true) ? $settings['posts_orderby'] : 'date';
+
             $args = [
-                'post_type' => $settings['post_type'] ?: 'post',
+                'post_type' => $post_type,
                 'post_status' => 'publish',
                 'posts_per_page' => max(1, min(50, (int) $settings['posts_count'])),
-                'orderby' => $settings['posts_orderby'],
+                'orderby' => $orderby,
                 'order' => 'ASC' === $settings['posts_order'] ? 'ASC' : 'DESC',
                 'ignore_sticky_posts' => true,
                 'no_found_rows' => true,

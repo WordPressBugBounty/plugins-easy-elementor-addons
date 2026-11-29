@@ -2426,7 +2426,9 @@
                     node.forEach(strip);
                 } else if (node && typeof node === 'object') {
                     Object.keys(node).forEach(function (key) {
-                        if (key === 'x' && typeof node[key] === 'string') {
+                        // Any non-object 'x' is an expression (lottie turns arrays and numbers into code text too); split positions keep their 'x' object.
+                        var value = node[key];
+                        if (key === 'x' && (!value || typeof value !== 'object' || Array.isArray(value))) {
                             delete node[key];
                         } else {
                             strip(node[key]);
