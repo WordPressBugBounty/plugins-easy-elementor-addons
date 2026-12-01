@@ -3,7 +3,7 @@ Contributors: hashthemes
 Tags: elementor addons, elementor, elementor widgets, elementor templates, elementor extensions
 Requires at least: 6.3
 Tested up to: 7.1
-Stable tag: 2.7.2
+Stable tag: 2.7.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -219,6 +219,10 @@ Yes. It works with any free or premium WordPress theme that supports Elementor.
 Yes. See the <a href="https://demo.hashthemes.com/easy-elementor-addons/" target="_blank">widget demos</a> and the <a href="https://demo.hashthemes.com/easy-elementor-addons/templates/" target="_blank">page templates</a>, or try every setting in the <a href="https://demo.tastewp.com/easy-elementor-addons" target="_blank">test dashboard</a>.
 
 == Changelog ==
+= 2.7.3 - 30 Nov, 2026 =
+* Lottie - animations stopped playing or showed nothing after 2.7.2; they play again, and the security fix from 2.7.2 stays in place - Fixed
+* Weather - when the weather service refuses a request, editors now see its reason, such as a used-up monthly limit, instead of only an HTTP code - Fixed
+
 = 2.7.2 - 28 Nov, 2026 =
 * Security - Lottie: animation files could still run JavaScript through expressions written in another form; every expression is now removed before the animation plays - Fixed
 * Security - Lottie: JSON URLs from other websites, except LottieFiles, now only play on posts by users who can post unfiltered HTML, such as Administrators and Editors; files from your own site work for everyone - Fixed

@@ -2426,9 +2426,10 @@
                     node.forEach(strip);
                 } else if (node && typeof node === 'object') {
                     Object.keys(node).forEach(function (key) {
-                        // Any non-object 'x' is an expression (lottie turns arrays and numbers into code text too); split positions keep their 'x' object.
+                        // Lottie reads expressions from an 'x' beside a property's 'k' (any type becomes code text) and from text 'x';
+                        // keyframe ease handles ({x: [..], y: [..]}) and split positions have no 'k' and are kept.
                         var value = node[key];
-                        if (key === 'x' && (!value || typeof value !== 'object' || Array.isArray(value))) {
+                        if (key === 'x' && (typeof value === 'string' || Object.prototype.hasOwnProperty.call(node, 'k'))) {
                             delete node[key];
                         } else {
                             strip(node[key]);

@@ -16,6 +16,7 @@ class AdminClass {
         add_action('wp_ajax_eead_widgets_save', [$this, 'eead_widgets_save']);
 
         add_action('admin_menu', [$this, 'eead_register_admin_menu'], 20);
+        add_action('admin_print_footer_scripts', [$this, 'eead_docs_menu_new_tab']);
         add_action('admin_enqueue_scripts', [$this, 'eead_admin_enqueue_scripts']);
     }
 
@@ -37,6 +38,25 @@ class AdminClass {
 
     public function eead_register_admin_menu() {
         add_menu_page(esc_html__('Easy Elementor Addons', 'easy-elementor-addons'), esc_html__('Easy Elementor Addons', 'easy-elementor-addons'), 'manage_options', 'eead-settings', [$this, 'eead_settings_page_display'], 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAuNjQgMTYwLjY3IiBmaWxsPSIjRkZGIj4KICA8cGF0aCBkPSJNNzQuNTUgMTQuOTRBMTQuOTMgMTQuOTMgMCAwIDAgNTkuNjQgMEgxNC45MUExNC45MyAxNC45MyAwIDAgMCAwIDE0Ljk0djQ0LjczYTE0LjkzIDE0LjkzIDAgMCAwIDE0LjkxIDE0LjkxaDQ0LjczYTE0LjkzIDE0LjkzIDAgMCAwIDE0LjkxLTE0LjkxWm0wIDg2LjA5YTE0LjkyIDE0LjkyIDAgMCAwLTE0LjkxLTE0LjkxSDE0LjkxQTE0LjkyIDE0LjkyIDAgMCAwIDAgMTAxdjQ0LjczYTE0LjkzIDE0LjkzIDAgMCAwIDE0LjkxIDE0LjkxaDQ0LjczYTE0LjkzIDE0LjkzIDAgMCAwIDE0LjkxLTE0LjkxWm04Ni4wOSAwYTE0LjkyIDE0LjkyIDAgMCAwLTE0LjkxLTE0LjkxSDEwMUExNC45IDE0LjkgMCAwIDAgODYuMDkgMTAxdjQ0LjczQTE0LjkyIDE0LjkyIDAgMCAwIDEwMSAxNjAuNjdoNDQuNzNhMTQuOTMgMTQuOTMgMCAwIDAgMTQuOTEtMTQuOTFaTTEzMy44IDQuMzNhMTQuODEgMTQuODEgMCAwIDAtMjAuOTIgMGwtMjIuNSAyMi41YTE0Ljc5IDE0Ljc5IDAgMCAwIDAgMjAuOTFsMjIuNSAyMi41YTE0Ljc5IDE0Ljc5IDAgMCAwIDIwLjkyIDBsMjIuNDktMjIuNWExNC43NyAxNC43NyAwIDAgMCAwLTIwLjl6Ii8+Cjwvc3ZnPgo=', 99);
+        add_submenu_page('eead-settings', esc_html__('Easy Elementor Addons', 'easy-elementor-addons'), esc_html__('Settings', 'easy-elementor-addons'), 'manage_options', 'eead-settings', [$this, 'eead_settings_page_display']);
+
+        global $submenu;
+        $submenu['eead-settings'][] = [esc_html__('Documentation', 'easy-elementor-addons'), 'manage_options', 'https://hashthemes.com/documentation/easy-elementor-addons-documentation/'];
+    }
+
+    // The Documentation menu item opens in a new tab.
+    public function eead_docs_menu_new_tab() {
+        ?>
+        <script>
+            (function () {
+                var link = document.querySelector('#toplevel_page_eead-settings a[href="https://hashthemes.com/documentation/easy-elementor-addons-documentation/"]');
+                if (link) {
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                }
+            })();
+        </script>
+        <?php
     }
 
     public function eead_settings_save() {

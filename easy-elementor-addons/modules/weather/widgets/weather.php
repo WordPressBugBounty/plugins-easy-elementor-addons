@@ -1060,7 +1060,15 @@ class Weather extends Widget_Base {
 
             /* Check if something went wrong while fetching from api */
             if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
-                $detail = is_wp_error($response) ? $response->get_error_message() : 'HTTP ' . (int) wp_remote_retrieve_response_code($response);
+                // Weatherstack explains failures such as a used-up monthly quota (HTTP 429) in the body.
+                $error_body = is_wp_error($response) ? null : json_decode(wp_remote_retrieve_body($response), true);
+                if (is_wp_error($response)) {
+                    $detail = $response->get_error_message();
+                } elseif (!empty($error_body['error']['info'])) {
+                    $detail = $error_body['error']['info'];
+                } else {
+                    $detail = 'HTTP ' . (int) wp_remote_retrieve_response_code($response);
+                }
                 set_transient($errorKey, esc_html__('Oops! Something went wrong while fetching the data', 'easy-elementor-addons') . ' (' . $detail . ')', 5 * MINUTE_IN_SECONDS);
                 if (get_transient($lastKey)) {
                     return get_transient($lastKey);
