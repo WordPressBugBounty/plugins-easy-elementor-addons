@@ -104,6 +104,7 @@ class EEAD_Widget_Loader {
         wp_register_script('mcustomscrollbar', EEAD_URL . 'assets/lib/mcustomscrollbar/jquery.mCustomScrollbar.concat.min.js', ['jquery'], EEAD_VERSION, true);
         wp_register_script('chart', EEAD_URL . 'assets/lib/chart/chart.js', ['jquery'], EEAD_VERSION, true);
         wp_register_script('lottie', EEAD_URL . 'assets/lib/lottie/lottie.min.js', NULL, EEAD_VERSION, true);
+        wp_register_script('eead-lottie-canvas', EEAD_URL . 'assets/lib/lottie/lottie-canvas.min.js', [], EEAD_VERSION, true);
         wp_register_script('twitter-widgets', 'https://platform.twitter.com/widgets.js', [], EEAD_VERSION, true);
     }
 

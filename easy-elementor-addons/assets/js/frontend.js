@@ -1999,7 +1999,8 @@
             }).catch(function () {});
 
             function start(animationData) {
-                var animation = lottie.loadAnimation({
+                var player = settings.renderer === 'canvas' && window.eeadLottieCanvas ? window.eeadLottieCanvas : lottie;
+                var animation = player.loadAnimation({
                     container: $container[0],
                     renderer: settings.renderer,
                     // Viewport start and off-screen pausing are handled below.

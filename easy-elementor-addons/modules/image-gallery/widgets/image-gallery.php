@@ -948,6 +948,7 @@ class ImageGallery extends Widget_Base {
                 $image_size = !empty($settings['thumbnail_size']) ? $settings['thumbnail_size'] : 'large';
                 foreach ($images as $n => $value) {
                     $filter_label = $settings['gallery_type'] == 'filterable' ? $value['filter_label'] : '';
+                    $value['id'] = (!empty($value['id']) && 'attachment' === get_post_type($value['id'])) ? absint($value['id']) : 0;
                     ?>
                     <div class="eead-ig-item-box <?php echo esc_attr($this->get_filter_class($filter_label)); ?>">
                         <div class="eead-ig-item">
@@ -995,9 +996,9 @@ class ImageGallery extends Widget_Base {
     protected function get_caption($image_id) {
         $settings = $this->get_settings_for_display();
         $caption_title = $caption_text = '';
-        $image_obj = get_post($image_id);
+        $image_obj = $image_id ? get_post($image_id) : null;
 
-        if (!$image_obj) {
+        if (!$image_obj || 'attachment' !== $image_obj->post_type) {
             return;
         }
 

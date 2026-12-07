@@ -267,7 +267,7 @@ class JustifiedGrid extends Widget_Base {
         <div class="eead-jgal">
             <?php
             foreach ($gallery as $image) {
-                $id = !empty($image['id']) ? (int) $image['id'] : 0;
+                $id = (!empty($image['id']) && 'attachment' === get_post_type($image['id'])) ? (int) $image['id'] : 0;
                 $src = $id ? Group_Control_Image_Size::get_attachment_image_src($id, 'image', $settings) : (isset($image['url']) ? $image['url'] : '');
                 if (!$src) {
                     continue;
