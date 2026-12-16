@@ -200,6 +200,46 @@
             $ele.off('refreshed.owl.carousel.eeadA11y').on('refreshed.owl.carousel.eeadA11y', label);
         },
 
+        // Owl navText goes through .html(), so set the icon class as an attribute, never by concatenation.
+        owlNavText: function (params) {
+            var icon = function (cls) {
+                return $('<i aria-hidden="true"></i>').attr('class', typeof cls === 'string' ? cls : '').prop('outerHTML');
+            };
+            return [icon(params.prev_icon), icon(params.next_icon)];
+        },
+
+        // Gallery items come from a data attribute anyone can forge, so parse inertly and keep only expected markup.
+        safeGalleryItem: function (html) {
+            var tags = /^(div|span|a|img|picture|source|i|p|h[1-6]|strong|em|b|br|figure|figcaption)$/,
+                attrs = /^(class|id|href|src|srcset|sizes|alt|title|width|height|loading|decoding|type|media|data-[\w-]+|aria-[\w-]+)$/,
+                doc = new DOMParser().parseFromString('<body>' + (typeof html === 'string' ? html : ''), 'text/html'),
+                safeUrl = function (value) {
+                    try {
+                        return /^https?:$/.test(new URL(value, window.location.href).protocol);
+                    } catch (e) {
+                        return false;
+                    }
+                };
+
+            (function clean(node) {
+                Array.prototype.slice.call(node.children).forEach(function (el) {
+                    if (!tags.test(el.tagName.toLowerCase())) {
+                        el.remove();
+                        return;
+                    }
+                    Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+                        var name = attr.name.toLowerCase();
+                        if (!attrs.test(name) || ((name === 'href' || name === 'src') && !safeUrl(attr.value)) || (/srcset$/.test(name) && /(?:^|,)\s*(?:javascript|data|vbscript):/i.test(attr.value))) {
+                            el.removeAttribute(attr.name);
+                        }
+                    });
+                    clean(el);
+                });
+            })(doc.body);
+
+            return doc.body.firstElementChild ? document.importNode(doc.body.firstElementChild, true) : null;
+        },
+
         /** Owl carousel responsive map built from Elementor's active breakpoints. */
         owlResponsive: function (mobile, tablet, desktop) {
             var mobileMax = 767,
@@ -965,7 +1005,7 @@
                 var $gallery = $('.eead-filter-gallery-container', $scope),
                     $gallery_items = $scope.find('.eead-filter-gallery'),
                     $settings = $gallery.data('settings'),
-                    fg_items = $gallery.data('gallery-items'),
+                    fg_items = ($gallery.data('gallery-items') || []).map(EEA.safeGalleryItem).filter(Boolean),
                     $layout_mode = $settings.grid_style === 'masonry' ? 'masonry' : 'fitRows',
                     $gallery_enabled = $settings.gallery_enabled === 'yes' ? true : false,
                     $init_show_setting = $gallery.data('init-show'),
@@ -1120,7 +1160,7 @@
                     }
 
                     if (fg_items.length < 1) {
-                        $this.html($nomore_text);
+                        $this.text($nomore_text);
                         setTimeout(function () {
                             $this.fadeOut();
                         }, 600);
@@ -1319,7 +1359,7 @@
                     autoplayHoverPause: JSON.parse(params.pause_on_hover),
                     nav: JSON.parse(params.arrows),
                     dots: false,
-                    navText: ['<i class="' + params.prev_icon + '">', '<i class="' + params.next_icon + '">'],
+                    navText: EEA.owlNavText(params),
                     responsive: EEA.owlResponsive(
                         {items: params.items_mobile},
                         {items: params.items_tablet},
@@ -3157,7 +3197,7 @@
                     dots: JSON.parse(params.dots),
                     autoHeight: JSON.parse(params.auto_height),
                     center: JSON.parse(params.focus_center_logo),
-                    navText: ['<i class="' + params.prev_icon + '">', '<i class="' + params.next_icon + '">'],
+                    navText: EEA.owlNavText(params),
                     responsive: EEA.owlResponsive({
                         items: params.items_mobile,
                         margin: params.margin_mobile,
@@ -3794,7 +3834,7 @@
                     dots: JSON.parse(params.dots),
                     autoHeight: JSON.parse(params.auto_height),
                     center: JSON.parse(params.focus_center_slide),
-                    navText: ['<i class="' + params.prev_icon + '">', '<i class="' + params.next_icon + '">'],
+                    navText: EEA.owlNavText(params),
                     responsive: EEA.owlResponsive({
                         items: params.items_mobile,
                         margin: params.margin_mobile,
@@ -3826,7 +3866,7 @@
                     dots: JSON.parse(params.dots),
                     autoHeight: JSON.parse(params.auto_height),
                     center: JSON.parse(params.focus_center_slide),
-                    navText: ['<i class="' + params.prev_icon + '">', '<i class="' + params.next_icon + '">'],
+                    navText: EEA.owlNavText(params),
                     responsive: EEA.owlResponsive({
                         items: params.items_mobile,
                         margin: params.margin_mobile,
